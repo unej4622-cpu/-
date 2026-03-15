@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.database import get_db
-from app.models.user import User
+from app.models.user import User, INTIMACY_LEVELS
 from app.schemas.user import UserCreate, UserLogin, UserResponse, Token
 from app.services.auth import hash_password, verify_password, create_access_token, get_current_user
 
@@ -28,7 +28,7 @@ async def register(data: UserCreate, db: AsyncSession = Depends(get_db)):
     return user
 
 
-@router.post("/login", response_model=Token)
+@router.post("/login", response_model=dict)
 async def login(data: UserLogin, db: AsyncSession = Depends(get_db)):
     """手机号登录"""
     result = await db.execute(select(User).where(User.phone == data.phone))
@@ -38,7 +38,17 @@ async def login(data: UserLogin, db: AsyncSession = Depends(get_db)):
         raise HTTPException(status_code=401, detail="手机号或密码错误")
 
     token = create_access_token({"sub": user.id})
-    return Token(access_token=token)
+    level_info = INTIMACY_LEVELS.get(user.intimacy_level, INTIMACY_LEVELS[1])
+    return {
+        "access_token": token,
+        "token_type": "bearer",
+        "user": {
+            "id": user.id,
+            "nickname": user.nickname,
+            "intimacy_level": user.intimacy_level,
+            "intimacy_name": level_info["name"],
+        },
+    }
 
 
 @router.get("/me", response_model=UserResponse)

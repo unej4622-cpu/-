@@ -18,7 +18,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="记忆回响 API",
     description="一个会慢慢懂你、陪你养成、还能让你窥见世界另一面的AI朋友",
-    version="0.1.0",
+    version="0.2.0",
     lifespan=lifespan,
 )
 
@@ -34,18 +34,27 @@ app.add_middleware(
 # 注册路由
 app.include_router(auth.router)
 app.include_router(letter.router)
-app.include_router(user.router)
+app.include_router(user.router_user)
+app.include_router(user.router_dialogue)
+app.include_router(user.router_featured)
 
 
 @app.get("/health")
 async def health_check():
-    return {"status": "ok", "service": "记忆回响", "version": "0.1.0"}
+    return {"status": "ok", "service": "记忆回响", "version": "0.2.0"}
 
 
 @app.get("/")
 async def root():
     return {
         "name": "记忆回响 API",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "docs": "/docs",
+        "endpoints": {
+            "auth": "/api/auth",
+            "letters": "/api/letters",
+            "user": "/api/user",
+            "dialogues": "/api/dialogues",
+            "featured": "/api/featured",
+        }
     }

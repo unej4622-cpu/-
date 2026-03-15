@@ -14,7 +14,9 @@ class LetterResponse(BaseModel):
     status: str
     reply: str
     reply_sent: bool
+    reply_delay_minutes: int
     mentor_triggered: bool
+    is_featured: bool
     created_at: datetime
     replied_at: datetime | None
 
@@ -22,8 +24,16 @@ class LetterResponse(BaseModel):
         from_attributes = True
 
 
-class LetterWithReply(LetterResponse):
-    pass
+class LetterWriteResponse(BaseModel):
+    """写信接口的完整响应"""
+    status: str
+    letter_id: str
+    emotion_score: float | None = None
+    emotion_label: str = ""
+    reply: str = ""
+    mentor_message: str = ""
+    delay_minutes: int = 0
+    intimacy: dict | None = None
 
 
 class MentorMessage(BaseModel):
